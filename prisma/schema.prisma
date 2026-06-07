@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  moduleFormat    = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AuthProvider {
+  GOOGLE
+  GITHUB
+}
+
+model User {
+  id                  String           @id     @default(uuid())
+  email               String           @unique
+  passwordHash        String?
+  accounts            OAuthAccount[]
+}
+
+model OAuthAccount {
+  id                  String           @id     @default(uuid())
+  provider            AuthProvider     
+  providerAccountId   String
+  userId              String
+  user                User             @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerAccountId])
+}
+
+model OAuthState {
+  id            String   @id @default(uuid())
+  state         String   @unique
+  codeVerifier  String?  // null for GitHub (no PKCE)
+  provider      AuthProvider
+  expiresAt     DateTime
+}
+
