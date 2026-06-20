@@ -38,8 +38,8 @@ model OAuthAccount {
 model OAuthState {
   id            String   @id @default(uuid())
   state         String   @unique
-  codeVerifier  String?  // null for GitHub (no PKCE)
+  codeVerifier  String?
+  nonce         String?
   provider      AuthProvider
   expiresAt     DateTime
 }
-
